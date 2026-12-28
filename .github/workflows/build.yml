@@ -1,0 +1,23 @@
+name: MayElo
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.7'
+      - run: unzip -o "$(ls *.zip | head -n 1)"
+      - run: gradle -p mayelo assembleRelease
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp mayelo/app/build/outputs/apk/release/app-release.apk MayElo.apk
+          gh release create "v${{ github.run_number }}" MayElo.apk --title "MayElo ${{ github.run_number }}" --notes "APK pret"
